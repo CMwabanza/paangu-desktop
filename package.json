@@ -1,0 +1,17 @@
+{
+  "name": "paangu-desktop",
+  "productName": "Paangu",
+  "version": "1.0.0",
+  "description": "Paangu for Windows: paangu.co.ke in its own window.",
+  "author": "CpTecknologys",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/links.test.js",
+    "dist": "electron-builder --win --config builder.config.js --publish never"
+  },
+  "dependencies": { "electron-updater": "6.8.11" },
+  "devDependencies": { "electron": "43.10.1", "electron-builder": "26.18.0" }
+}

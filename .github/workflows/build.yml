@@ -1,0 +1,55 @@
+name: Paangu for Windows
+
+# Builds the 64-bit and the 32-bit installer on a real Windows computer at GitHub, then puts both in this repo's Releases.
+# No secret keys are needed: GitHub gives this job its own short-lived pass for this repo only.
+# A new release is made only when "version" in package.json is new.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: Build the 64-bit installer
+        run: WIN_ARCH=x64 npm run dist
+      - name: Build the 32-bit installer
+        run: WIN_ARCH=ia32 npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Paangu-Setup
+          path: |
+            dist/*/Paangu-Setup*.exe
+            dist/*/latest*.yml
+      - name: Put both installers in Releases
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          if gh release view "$V" >/dev/null 2>&1; then
+            echo "::notice::$V is already released. Raise version in package.json to release a new one."
+          else
+            gh release create "$V" dist/x64/Paangu-Setup.exe dist/x64/Paangu-Setup.exe.blockmap dist/x64/latest.yml \
+              dist/ia32/Paangu-Setup-32bit.exe dist/ia32/Paangu-Setup-32bit.exe.blockmap dist/ia32/latest-32bit.yml \
+              --target "$GITHUB_SHA" --latest --title "Paangu for Windows ${V#v}" \
+              --notes "Paangu-Setup.exe is for 64-bit Windows 10 and 11. Paangu-Setup-32bit.exe is for 32-bit Windows 10."
+          fi

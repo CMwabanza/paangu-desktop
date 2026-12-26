@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Paangu</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+  html,body{height:100%;margin:0;background:#f4f8f5;color:#12251a;font-family:"Segoe UI",Arial,sans-serif}
+  .box{height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+  img{width:80px;height:80px;margin-bottom:20px} h1{font-size:26px;margin:0 0 8px} p{font-size:16px;line-height:1.5;margin:4px 0;color:#43564a;max-width:440px}
+  button{margin-top:22px;font:600 16px "Segoe UI",Arial,sans-serif;padding:12px 28px;border:0;border-radius:10px;background:#0b6b3a;color:#fff;cursor:pointer}
+  button:hover{background:#095a31} button:focus-visible{outline:3px solid #8fd0ab;outline-offset:2px} #s{font-size:14px;min-height:21px;margin-top:12px}
+</style></head>
+<body><div class="box">
+  <img src="build/logo.png" alt="">
+  <h1>Paangu cannot be reached</h1>
+  <p>Check the internet on this computer. If it is working, Paangu may be updating. It opens by itself when it is back.</p>
+  <button id="b">Try again now</button>
+  <p id="s" role="status"></p>
+</div>
+<script>
+  var s = document.getElementById('s');
+  function go() { s.textContent = 'Trying…'; window.paanguDesktop.retry().catch(function () { s.textContent = 'Close Paangu and open it again.'; }); }
+  document.getElementById('b').onclick = go;
+  window.addEventListener('online', go);
+  setInterval(function () { if (navigator.onLine) go(); else s.textContent = 'No internet yet.'; }, 10000);
+</script></body></html>
